@@ -1,0 +1,209 @@
+<?php
+
+namespace App\Services\Mlb;
+
+use App\Services\Mlb\Data\GameMode;
+use App\Services\Mlb\Data\LiveGameData;
+use App\Services\Mlb\Data\PlayerCard;
+use App\Services\Mlb\Data\Runners;
+
+class MlbAdapter implements MlbAdapterInterface
+{
+    public function __construct(
+        private readonly MlbApiClient $client,
+        private readonly TodayGameResolver $todayGameResolver,
+        private readonly PowaproStatMapper $statMapper,
+        private readonly OhtaniCardSelector $ohtaniCardSelector,
+    ) {
+    }
+
+    /** @return \App\Services\Mlb\Data\ScheduleGame[] */
+    public function getTodayGames(): array
+    {
+        $games = [];
+
+        foreach ([config('services.mlb.dodgers_team_id'), config('services.mlb.padres_team_id')] as $teamId) {
+            $game = $this->todayGameResolver->resolveForTeam((int) $teamId);
+            if ($game !== null && !isset($games[$game->gamePk])) {
+                $games[$game->gamePk] = $game;
+            }
+        }
+
+        return array_values($games);
+    }
+
+    public function getLiveGame(int $gamePk): LiveGameData
+    {
+        $feed = $this->client->getLiveFeed($gamePk);
+
+        $mode = GameMode::fromAbstractGameState($feed['gameData']['status']['abstractGameState'] ?? 'Preview');
+        $linescore = $feed['liveData']['linescore'] ?? [];
+
+        $homeTeamId = (int) ($feed['gameData']['teams']['home']['id'] ?? 0);
+
+        $currentPitcherId = $linescore['defense']['pitcher']['id'] ?? null;
+        $currentBatterId = $linescore['offense']['batter']['id'] ?? null;
+        $onDeckId = $linescore['offense']['onDeck']['id'] ?? null;
+        $inHoleId = $linescore['offense']['inHole']['id'] ?? null;
+
+        if ($mode === GameMode::Preview) {
+            $currentPitcherId = $this->probablePitcherIdForOurTeam($feed, $homeTeamId);
+        }
+
+        $currentPitcher = $currentPitcherId !== null ? $this->buildPlayerCard($feed, (int) $currentPitcherId, 'pitcher') : null;
+        $currentBatter = $currentBatterId !== null ? $this->buildPlayerCard($feed, (int) $currentBatterId, 'batter') : null;
+
+        $nextBatters = [];
+        foreach ([$onDeckId, $inHoleId] as $id) {
+            if ($id !== null) {
+                $nextBatters[] = $this->buildPlayerCard($feed, (int) $id, 'batter');
+            }
+        }
+
+        $runners = $this->resolveRunners($feed);
+
+        return new LiveGameData(
+            gamePk: $gamePk,
+            mode: $mode,
+            inning: (int) ($linescore['currentInning'] ?? 0),
+            isTopInning: (bool) ($linescore['isTopInning'] ?? true),
+            outs: (int) ($linescore['outs'] ?? 0),
+            balls: (int) ($linescore['balls'] ?? 0),
+            strikes: (int) ($linescore['strikes'] ?? 0),
+            runners: $runners,
+            homeScore: (int) ($linescore['teams']['home']['runs'] ?? 0),
+            homeTeamName: $feed['gameData']['teams']['home']['name'] ?? '',
+            awayScore: (int) ($linescore['teams']['away']['runs'] ?? 0),
+            awayTeamName: $feed['gameData']['teams']['away']['name'] ?? '',
+            currentPitcher: $currentPitcher,
+            currentBatter: $currentBatter,
+            nextBatters: $nextBatters,
+            defaultTappableCard: $this->ohtaniCardSelector->resolve(
+                $currentPitcherId !== null ? (int) $currentPitcherId : null,
+                $currentBatterId !== null ? (int) $currentBatterId : null,
+            ),
+            stale: false,
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $feed
+     */
+    private function probablePitcherIdForOurTeam(array $feed, int $homeTeamId): ?int
+    {
+        $dodgersId = (int) config('services.mlb.dodgers_team_id');
+        $padresId = (int) config('services.mlb.padres_team_id');
+        $ourTeamIsHome = in_array($homeTeamId, [$dodgersId, $padresId], true);
+
+        $probable = $feed['gameData']['probablePitchers'] ?? [];
+        $side = $ourTeamIsHome ? 'home' : 'away';
+
+        return isset($probable[$side]['id']) ? (int) $probable[$side]['id'] : null;
+    }
+
+    /**
+     * @param array<string, mixed> $feed
+     */
+    private function resolveRunners(array $feed): Runners
+    {
+        $matchup = $feed['liveData']['plays']['currentPlay']['matchup'] ?? [];
+
+        return new Runners(
+            first: isset($matchup['postOnFirst']),
+            second: isset($matchup['postOnSecond']),
+            third: isset($matchup['postOnThird']),
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $feed
+     */
+    private function buildPlayerCard(array $feed, int $playerId, string $cardType): PlayerCard
+    {
+        $playerInfo = $feed['gameData']['players']["ID{$playerId}"] ?? [];
+        $boxscorePlayer = $this->findBoxscorePlayer($feed, $playerId);
+
+        $fullName = $playerInfo['fullName'] ?? $boxscorePlayer['person']['fullName'] ?? '';
+        $jerseyNumber = $boxscorePlayer['jerseyNumber'] ?? $playerInfo['primaryNumber'] ?? null;
+        $position = $boxscorePlayer['position']['abbreviation'] ?? $playerInfo['primaryPosition']['abbreviation'] ?? '';
+        $batSide = $playerInfo['batSide']['code'] ?? '';
+        $pitchHand = $playerInfo['pitchHand']['code'] ?? '';
+
+        $batterStats = null;
+        $pitcherStats = null;
+
+        if ($cardType === 'pitcher') {
+            [$fastballSpeeds, $pitchTypeCounts] = $this->collectPitchHistory($feed, $playerId);
+            $pitcherStats = $this->statMapper->mapPitcherStats(
+                $boxscorePlayer['seasonStats']['pitching'] ?? [],
+                $fastballSpeeds,
+                $pitchTypeCounts,
+            );
+        } else {
+            $batterStats = $this->statMapper->mapBatterStats($boxscorePlayer['seasonStats']['batting'] ?? []);
+        }
+
+        return new PlayerCard(
+            id: $playerId,
+            fullName: $fullName,
+            jerseyNumber: $jerseyNumber,
+            position: $position,
+            batSide: $batSide,
+            pitchHand: $pitchHand,
+            cardType: $cardType,
+            batterStats: $batterStats,
+            pitcherStats: $pitcherStats,
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $feed
+     * @return array<string, mixed>
+     */
+    private function findBoxscorePlayer(array $feed, int $playerId): array
+    {
+        $key = "ID{$playerId}";
+        $homePlayers = $feed['liveData']['boxscore']['teams']['home']['players'] ?? [];
+        $awayPlayers = $feed['liveData']['boxscore']['teams']['away']['players'] ?? [];
+
+        return $homePlayers[$key] ?? $awayPlayers[$key] ?? [];
+    }
+
+    /**
+     * @param array<string, mixed> $feed
+     * @return array{0: float[], 1: array<string, int>} [recentFastballSpeeds, pitchTypeCounts]
+     */
+    private function collectPitchHistory(array $feed, int $pitcherId): array
+    {
+        $fastballSpeeds = [];
+        $pitchTypeCounts = [];
+
+        foreach ($feed['liveData']['plays']['allPlays'] ?? [] as $play) {
+            if ((int) ($play['matchup']['pitcher']['id'] ?? 0) !== $pitcherId) {
+                continue;
+            }
+
+            foreach ($play['playEvents'] ?? [] as $event) {
+                if (!($event['isPitch'] ?? false)) {
+                    continue;
+                }
+
+                $code = $event['details']['type']['code'] ?? null;
+                if ($code === null) {
+                    continue;
+                }
+
+                $pitchTypeCounts[$code] = ($pitchTypeCounts[$code] ?? 0) + 1;
+
+                if (in_array($code, ['FF', 'FT', 'SI'], true)) {
+                    $speed = $event['pitchData']['startSpeed'] ?? null;
+                    if ($speed !== null) {
+                        $fastballSpeeds[] = (float) $speed;
+                    }
+                }
+            }
+        }
+
+        return [$fastballSpeeds, $pitchTypeCounts];
+    }
+}

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\MlbController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -16,4 +17,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
+});
+
+Route::middleware('basicauth')->prefix('mlb')->group(function () {
+    Route::get('games/today', [MlbController::class, 'todayGames']);
+    Route::get('games/{gamePk}/live', [MlbController::class, 'liveGame']);
 });

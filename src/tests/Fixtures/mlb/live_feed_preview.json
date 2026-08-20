@@ -1,0 +1,47 @@
+{
+    "gameData": {
+        "status": { "abstractGameState": "Preview" },
+        "teams": {
+            "home": { "id": 119, "name": "Los Angeles Dodgers" },
+            "away": { "id": 121, "name": "New York Mets" }
+        },
+        "probablePitchers": {
+            "home": { "id": 555555 },
+            "away": { "id": 666666 }
+        },
+        "players": {
+            "ID555555": {
+                "fullName": "Probable Pitcher",
+                "primaryNumber": "21",
+                "primaryPosition": { "abbreviation": "P" },
+                "batSide": { "code": "R" },
+                "pitchHand": { "code": "R" }
+            }
+        }
+    },
+    "liveData": {
+        "linescore": {},
+        "plays": { "currentPlay": { "matchup": {} }, "allPlays": [] },
+        "boxscore": {
+            "teams": {
+                "home": {
+                    "players": {
+                        "ID555555": {
+                            "person": { "fullName": "Probable Pitcher" },
+                            "jerseyNumber": "21",
+                            "position": { "abbreviation": "P" },
+                            "seasonStats": {
+                                "pitching": {
+                                    "walksPer9Inn": "3.5",
+                                    "gamesStarted": 15,
+                                    "inningsPitched": "80.0"
+                                }
+                            }
+                        }
+                    }
+                },
+                "away": { "players": {} }
+            }
+        }
+    }
+}

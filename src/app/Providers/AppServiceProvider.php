@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Services\Mlb\MlbAdapter;
+use App\Services\Mlb\MlbAdapterInterface;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\ServiceProvider;
 use Inertia\Inertia;
@@ -13,7 +15,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(MlbAdapterInterface::class, MlbAdapter::class);
     }
 
     /**

@@ -1,0 +1,27 @@
+{
+    "dates": [
+        {
+            "date": "2026-08-20",
+            "games": [
+                {
+                    "gamePk": 900002,
+                    "gameDate": "2026-08-20T05:10:00Z",
+                    "status": { "abstractGameState": "Preview" },
+                    "teams": {
+                        "home": { "team": { "id": 119, "name": "Los Angeles Dodgers" }, "score": 0 },
+                        "away": { "team": { "id": 121, "name": "New York Mets" }, "score": 0 }
+                    }
+                },
+                {
+                    "gamePk": 900001,
+                    "gameDate": "2026-08-20T02:10:00Z",
+                    "status": { "abstractGameState": "Preview" },
+                    "teams": {
+                        "home": { "team": { "id": 119, "name": "Los Angeles Dodgers" }, "score": 0 },
+                        "away": { "team": { "id": 121, "name": "New York Mets" }, "score": 0 }
+                    }
+                }
+            ]
+        }
+    ]
+}

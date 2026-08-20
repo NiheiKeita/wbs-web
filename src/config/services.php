@@ -31,4 +31,11 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'mlb' => [
+        'base_url' => env('MLB_API_BASE_URL', 'https://statsapi.mlb.com'),
+        'dodgers_team_id' => env('MLB_DODGERS_TEAM_ID', 119),
+        'padres_team_id' => env('MLB_PADRES_TEAM_ID', 135),
+        'ohtani_player_id' => env('MLB_OHTANI_PLAYER_ID', 660271),
+    ],
+
 ];

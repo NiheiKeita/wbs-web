@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\ImageController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Web\LoginController;
+use App\Http\Controllers\Web\MlbController;
 use App\Http\Controllers\Web\PasswordController;
 use App\Http\Middleware\VerifyCsrfToken;
 
@@ -32,6 +33,8 @@ Route::group(['middleware' => 'basicauth'], function () {
     });
     Route::get('login', [LoginController::class, 'create'])->name('user.login');
     Route::post('login', [LoginController::class, 'store']);
+
+    Route::get('mlb', [MlbController::class, 'index'])->name('web.mlb');
 
 
     //管理画面側

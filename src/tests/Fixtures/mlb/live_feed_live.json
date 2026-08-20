@@ -1,0 +1,134 @@
+{
+    "gameData": {
+        "status": { "abstractGameState": "Live" },
+        "teams": {
+            "home": { "id": 115, "name": "Colorado Rockies" },
+            "away": { "id": 119, "name": "Los Angeles Dodgers" }
+        },
+        "probablePitchers": {
+            "home": { "id": 111111 },
+            "away": { "id": 222222 }
+        },
+        "players": {
+            "ID222222": {
+                "fullName": "Test Pitcher",
+                "primaryNumber": "17",
+                "primaryPosition": { "abbreviation": "P" },
+                "batSide": { "code": "R" },
+                "pitchHand": { "code": "R" }
+            },
+            "ID333333": {
+                "fullName": "Test Batter",
+                "primaryNumber": "5",
+                "primaryPosition": { "abbreviation": "SS" },
+                "batSide": { "code": "L" },
+                "pitchHand": { "code": "R" }
+            },
+            "ID444444": {
+                "fullName": "On Deck Batter",
+                "primaryNumber": "8",
+                "primaryPosition": { "abbreviation": "CF" },
+                "batSide": { "code": "R" },
+                "pitchHand": { "code": "L" }
+            }
+        }
+    },
+    "liveData": {
+        "linescore": {
+            "currentInning": 5,
+            "isTopInning": true,
+            "outs": 1,
+            "balls": 2,
+            "strikes": 1,
+            "teams": {
+                "home": { "runs": 2 },
+                "away": { "runs": 4 }
+            },
+            "defense": {
+                "pitcher": { "id": 222222 }
+            },
+            "offense": {
+                "batter": { "id": 333333 },
+                "onDeck": { "id": 444444 }
+            }
+        },
+        "plays": {
+            "currentPlay": {
+                "matchup": {
+                    "pitcher": { "id": 222222 },
+                    "batter": { "id": 333333 },
+                    "postOnSecond": { "id": 999999 }
+                }
+            },
+            "allPlays": [
+                {
+                    "matchup": { "pitcher": { "id": 222222 } },
+                    "playEvents": [
+                        {
+                            "isPitch": true,
+                            "details": { "type": { "code": "FF" } },
+                            "pitchData": { "startSpeed": 96.5 }
+                        },
+                        {
+                            "isPitch": true,
+                            "details": { "type": { "code": "SL" } },
+                            "pitchData": { "startSpeed": 85.0 }
+                        }
+                    ]
+                }
+            ]
+        },
+        "boxscore": {
+            "teams": {
+                "away": {
+                    "players": {
+                        "ID222222": {
+                            "person": { "fullName": "Test Pitcher" },
+                            "jerseyNumber": "17",
+                            "position": { "abbreviation": "P" },
+                            "seasonStats": {
+                                "pitching": {
+                                    "walksPer9Inn": "2.5",
+                                    "gamesStarted": 20,
+                                    "inningsPitched": "120.0"
+                                }
+                            }
+                        }
+                    }
+                },
+                "home": {
+                    "players": {
+                        "ID333333": {
+                            "person": { "fullName": "Test Batter" },
+                            "jerseyNumber": "5",
+                            "position": { "abbreviation": "SS" },
+                            "seasonStats": {
+                                "batting": {
+                                    "avg": ".310",
+                                    "slg": ".520",
+                                    "stolenBases": 20,
+                                    "baseOnBalls": 50,
+                                    "strikeOuts": 80
+                                }
+                            }
+                        },
+                        "ID444444": {
+                            "person": { "fullName": "On Deck Batter" },
+                            "jerseyNumber": "8",
+                            "position": { "abbreviation": "CF" },
+                            "seasonStats": {
+                                "batting": {
+                                    "avg": ".220",
+                                    "slg": ".300",
+                                    "stolenBases": 1,
+                                    "baseOnBalls": 10,
+                                    "strikeOuts": 90
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

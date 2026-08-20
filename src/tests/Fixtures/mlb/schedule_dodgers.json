@@ -1,0 +1,32 @@
+{
+    "dates": [
+        {
+            "date": "2026-08-19",
+            "games": [
+                {
+                    "gamePk": 824318,
+                    "gameDate": "2026-08-20T00:40:00Z",
+                    "status": { "abstractGameState": "Live" },
+                    "teams": {
+                        "home": { "team": { "id": 115, "name": "Colorado Rockies" }, "score": 2 },
+                        "away": { "team": { "id": 119, "name": "Los Angeles Dodgers" }, "score": 4 }
+                    }
+                }
+            ]
+        },
+        {
+            "date": "2026-08-18",
+            "games": [
+                {
+                    "gamePk": 824000,
+                    "gameDate": "2026-08-18T23:00:00Z",
+                    "status": { "abstractGameState": "Final" },
+                    "teams": {
+                        "home": { "team": { "id": 115, "name": "Colorado Rockies" }, "score": 1 },
+                        "away": { "team": { "id": 119, "name": "Los Angeles Dodgers" }, "score": 6 }
+                    }
+                }
+            ]
+        }
+    ]
+}
