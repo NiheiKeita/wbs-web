@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Web\LoginController;
 use App\Http\Controllers\Web\MlbController;
 use App\Http\Controllers\Web\PasswordController;
+use App\Http\Controllers\Web\TopController;
 use App\Http\Middleware\VerifyCsrfToken;
 
 /*
@@ -26,6 +27,8 @@ Route::group(['middleware' => 'basicauth'], function () {
     Route::fallback(function () {
         return redirect(route('web.top'));
     });
+
+    Route::get('/', [TopController::class, 'index'])->name('web.top');
 
     Route::middleware('guest.web')->group(function () {
         Route::get('password/edit/{token}', [PasswordController::class, 'edit'])->name('web.password.edit');

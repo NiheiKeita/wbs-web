@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Api\Mlb;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
@@ -17,6 +18,7 @@ class MlbControllerTest extends TestCase
 
     public function test_today_games_returns_resolved_schedule(): void
     {
+        CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-08-20 09:40:00', 'Asia/Tokyo'));
         $fixture = json_decode(file_get_contents(base_path('tests/Fixtures/mlb/schedule_dodgers.json')), true);
         Http::fake(['statsapi.mlb.com/*' => Http::response($fixture, 200)]);
 
@@ -68,5 +70,11 @@ class MlbControllerTest extends TestCase
         parent::setUp();
         Cache::flush();
         config(['app.is_basicauth' => true]);
+    }
+
+    protected function tearDown(): void
+    {
+        CarbonImmutable::setTestNow();
+        parent::tearDown();
     }
 }
