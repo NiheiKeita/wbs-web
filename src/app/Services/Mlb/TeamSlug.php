@@ -12,4 +12,13 @@ class TeamSlug
             default => null,
         };
     }
+
+    public static function toDisplayName(string $slug): ?string
+    {
+        return match ($slug) {
+            'dodgers' => 'Los Angeles Dodgers',
+            'padres' => 'San Diego Padres',
+            default => null,
+        };
+    }
 }

@@ -14,6 +14,9 @@ readonly class PlayerCard
         public string $cardType, // 'batter' | 'pitcher'
         public ?BatterStats $batterStats,
         public ?PitcherStats $pitcherStats,
+        public string $photoUrl,
+        public string $teamCityLabel,
+        public PlayerFlavor $flavor,
     ) {
     }
 
@@ -30,6 +33,9 @@ readonly class PlayerCard
             'cardType' => $this->cardType,
             'batterStats' => $this->batterStats?->toArray(),
             'pitcherStats' => $this->pitcherStats?->toArray(),
+            'photoUrl' => $this->photoUrl,
+            'teamCityLabel' => $this->teamCityLabel,
+            'flavor' => $this->flavor->toArray(),
         ];
     }
 }

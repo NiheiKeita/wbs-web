@@ -14,6 +14,7 @@ class MlbAdapter implements MlbAdapterInterface
         private readonly TodayGameResolver $todayGameResolver,
         private readonly PowaproStatMapper $statMapper,
         private readonly OhtaniCardSelector $ohtaniCardSelector,
+        private readonly PlayerFlavorMapper $flavorMapper,
     ) {
     }
 
@@ -33,9 +34,10 @@ class MlbAdapter implements MlbAdapterInterface
     }
 
     /** @return PlayerCard[] */
-    public function getTeamRoster(int $teamId): array
+    public function getTeamRoster(int $teamId, string $teamName): array
     {
         $response = $this->client->getRoster($teamId);
+        $teamCityLabel = TeamCityLabel::from($teamName);
         $players = [];
 
         foreach ($response['roster'] ?? [] as $entry) {
@@ -47,17 +49,21 @@ class MlbAdapter implements MlbAdapterInterface
             $positionAbbr = $entry['position']['abbreviation'] ?? '';
             $cardType = $positionAbbr === 'P' ? 'pitcher' : 'batter';
 
+            $batSide = $person['batSide']['code'] ?? '';
+            $pitchHand = $person['pitchHand']['code'] ?? '';
+
             $batterStats = null;
             $pitcherStats = null;
+            $flavor = null;
 
             if ($cardType === 'pitcher') {
-                $pitcherStats = $this->statMapper->mapPitcherStats(
-                    $this->resolveSeasonStat($person, 'pitching'),
-                    [],
-                    [],
-                );
+                $seasonStat = $this->resolveSeasonStat($person, 'pitching');
+                $pitcherStats = $this->statMapper->mapPitcherStats($seasonStat, [], []);
+                $flavor = $this->flavorMapper->forPitcher($positionAbbr, $pitchHand, $batSide, $seasonStat, $pitcherStats);
             } else {
-                $batterStats = $this->statMapper->mapBatterStats($this->resolveSeasonStat($person, 'hitting'));
+                $seasonStat = $this->resolveSeasonStat($person, 'hitting');
+                $batterStats = $this->statMapper->mapBatterStats($seasonStat);
+                $flavor = $this->flavorMapper->forBatter($positionAbbr, $pitchHand, $batSide, $seasonStat, $batterStats);
             }
 
             $players[] = new PlayerCard(
@@ -65,11 +71,14 @@ class MlbAdapter implements MlbAdapterInterface
                 fullName: $person['fullName'] ?? '',
                 jerseyNumber: $entry['jerseyNumber'] ?? $person['primaryNumber'] ?? null,
                 position: $positionAbbr,
-                batSide: $person['batSide']['code'] ?? '',
-                pitchHand: $person['pitchHand']['code'] ?? '',
+                batSide: $batSide,
+                pitchHand: $pitchHand,
                 cardType: $cardType,
                 batterStats: $batterStats,
                 pitcherStats: $pitcherStats,
+                photoUrl: MlbHeadshotUrl::forPlayer((int) $person['id']),
+                teamCityLabel: $teamCityLabel,
+                flavor: $flavor,
             );
         }
 
@@ -175,16 +184,17 @@ class MlbAdapter implements MlbAdapterInterface
 
         $batterStats = null;
         $pitcherStats = null;
+        $flavor = null;
 
         if ($cardType === 'pitcher') {
+            $seasonStat = $boxscorePlayer['seasonStats']['pitching'] ?? [];
             [$fastballSpeeds, $pitchTypeCounts] = $this->collectPitchHistory($feed, $playerId);
-            $pitcherStats = $this->statMapper->mapPitcherStats(
-                $boxscorePlayer['seasonStats']['pitching'] ?? [],
-                $fastballSpeeds,
-                $pitchTypeCounts,
-            );
+            $pitcherStats = $this->statMapper->mapPitcherStats($seasonStat, $fastballSpeeds, $pitchTypeCounts);
+            $flavor = $this->flavorMapper->forPitcher($position, $pitchHand, $batSide, $seasonStat, $pitcherStats);
         } else {
-            $batterStats = $this->statMapper->mapBatterStats($boxscorePlayer['seasonStats']['batting'] ?? []);
+            $seasonStat = $boxscorePlayer['seasonStats']['batting'] ?? [];
+            $batterStats = $this->statMapper->mapBatterStats($seasonStat);
+            $flavor = $this->flavorMapper->forBatter($position, $pitchHand, $batSide, $seasonStat, $batterStats);
         }
 
         return new PlayerCard(
@@ -197,7 +207,31 @@ class MlbAdapter implements MlbAdapterInterface
             cardType: $cardType,
             batterStats: $batterStats,
             pitcherStats: $pitcherStats,
+            photoUrl: MlbHeadshotUrl::forPlayer($playerId),
+            teamCityLabel: TeamCityLabel::from($this->resolvePlayerTeamName($feed, $boxscorePlayer)),
+            flavor: $flavor,
         );
+    }
+
+    /**
+     * @param array<string, mixed> $feed
+     * @param array<string, mixed> $boxscorePlayer
+     */
+    private function resolvePlayerTeamName(array $feed, array $boxscorePlayer): string
+    {
+        $parentTeamId = $boxscorePlayer['parentTeamId'] ?? null;
+        $homeTeam = $feed['gameData']['teams']['home'] ?? [];
+        $awayTeam = $feed['gameData']['teams']['away'] ?? [];
+
+        if ($parentTeamId !== null && (int) $parentTeamId === (int) ($homeTeam['id'] ?? -1)) {
+            return $homeTeam['name'] ?? '';
+        }
+
+        if ($parentTeamId !== null && (int) $parentTeamId === (int) ($awayTeam['id'] ?? -1)) {
+            return $awayTeam['name'] ?? '';
+        }
+
+        return $homeTeam['name'] ?? '';
     }
 
     /**

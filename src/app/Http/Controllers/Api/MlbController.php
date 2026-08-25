@@ -59,7 +59,8 @@ class MlbController extends Controller
     public function roster(string $team): JsonResponse
     {
         $teamId = TeamSlug::toTeamId($team);
-        if ($teamId === null) {
+        $teamName = TeamSlug::toDisplayName($team);
+        if ($teamId === null || $teamName === null) {
             return response()->json(['error' => 'unknown_team'], 404);
         }
 
@@ -67,7 +68,7 @@ class MlbController extends Controller
             $players = Cache::remember(
                 "mlb:roster:{$teamId}",
                 3600,
-                fn () => $this->adapter->getTeamRoster($teamId),
+                fn () => $this->adapter->getTeamRoster($teamId, $teamName),
             );
         } catch (MlbApiException) {
             return response()->json(['players' => [], 'error' => 'upstream_unavailable'], 502);

@@ -1,7 +1,6 @@
 import React from 'react'
 import { Link } from '@inertiajs/react'
-import MlbBatterCard from '@/Components/MlbBatterCard'
-import MlbPitcherCard from '@/Components/MlbPitcherCard'
+import MlbPlayerCard from '@/Components/MlbPlayerCard'
 import { useMlbRoster } from './hooks'
 
 type Props = {
@@ -29,11 +28,9 @@ export const MlbRoster = React.memo<Props>(function MlbRoster({ team }) {
                 {isLoading && <p className="text-center text-slate-500">読み込み中...</p>}
                 {error && <p className="text-center text-amber-600">{error}</p>}
 
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     {players.map((player) => (
-                        player.cardType === 'pitcher'
-                            ? <MlbPitcherCard key={player.id} player={player} />
-                            : <MlbBatterCard key={player.id} player={player} />
+                        <MlbPlayerCard key={player.id} player={player} />
                     ))}
                 </div>
             </div>

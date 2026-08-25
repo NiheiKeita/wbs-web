@@ -16,5 +16,5 @@ interface MlbAdapterInterface
     /**
      * @return \App\Services\Mlb\Data\PlayerCard[]
      */
-    public function getTeamRoster(int $teamId): array;
+    public function getTeamRoster(int $teamId, string $teamName): array;
 }

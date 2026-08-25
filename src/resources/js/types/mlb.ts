@@ -46,6 +46,15 @@ export type PitcherStats = {
     pitchTypes: PitchTypeUsage[]
 }
 
+export type PlayerFlavor = {
+    positionLabel: string
+    throwsBatsLabel: string
+    archetypeLabel: string
+    specialAbilityLabel: string | null
+    abilityTags: string[]
+    scoutingPoint: string
+}
+
 export type PlayerCard = {
     id: number
     fullName: string
@@ -56,6 +65,9 @@ export type PlayerCard = {
     cardType: 'batter' | 'pitcher'
     batterStats: BatterStats | null
     pitcherStats: PitcherStats | null
+    photoUrl: string
+    teamCityLabel: string
+    flavor: PlayerFlavor
 }
 
 export type LiveGameResponse = {

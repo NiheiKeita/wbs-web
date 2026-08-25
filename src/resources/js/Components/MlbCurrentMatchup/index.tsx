@@ -1,7 +1,6 @@
 import React from 'react'
 import ModalView from '@/Components/ModalView'
-import MlbBatterCard from '@/Components/MlbBatterCard'
-import MlbPitcherCard from '@/Components/MlbPitcherCard'
+import MlbPlayerCard from '@/Components/MlbPlayerCard'
 import { useMlbCurrentMatchup } from './hooks'
 import type { PlayerCard } from '@/types/mlb'
 
@@ -37,8 +36,7 @@ export const MlbCurrentMatchup = React.memo<Props>(function MlbCurrentMatchup({ 
                 {batter && <MiniPlayer label="打者" player={batter} onTap={openPlayer} />}
             </div>
             <ModalView isOpen={selectedPlayer !== null} onClose={closePlayer} title={selectedPlayer?.fullName ?? ''}>
-                {selectedPlayer?.cardType === 'pitcher' && <MlbPitcherCard player={selectedPlayer} />}
-                {selectedPlayer?.cardType === 'batter' && <MlbBatterCard player={selectedPlayer} />}
+                {selectedPlayer && <MlbPlayerCard player={selectedPlayer} />}
             </ModalView>
         </div>
     )

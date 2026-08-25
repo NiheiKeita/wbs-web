@@ -5,6 +5,7 @@ namespace Tests\Unit\Services\Mlb;
 use App\Services\Mlb\MlbAdapter;
 use App\Services\Mlb\MlbApiClient;
 use App\Services\Mlb\OhtaniCardSelector;
+use App\Services\Mlb\PlayerFlavorMapper;
 use App\Services\Mlb\PowaproStatMapper;
 use App\Services\Mlb\TodayGameResolver;
 use Illuminate\Support\Facades\Http;
@@ -21,6 +22,7 @@ class MlbAdapterTest extends TestCase
             new TodayGameResolver($client),
             new PowaproStatMapper(),
             new OhtaniCardSelector(),
+            new PlayerFlavorMapper(),
         );
     }
 
@@ -42,6 +44,8 @@ class MlbAdapterTest extends TestCase
         $this->assertCount(1, $game->nextBatters);
         $this->assertSame(444444, $game->nextBatters[0]->id);
         $this->assertSame('A', $game->currentPitcher->pitcherStats->velocity);
+        $this->assertStringContainsString('/people/222222/headshot/silo/current', $game->currentPitcher->photoUrl);
+        $this->assertSame('投手', $game->currentPitcher->flavor->positionLabel);
     }
 
     public function test_preview_mode_uses_probable_pitcher(): void
@@ -73,7 +77,7 @@ class MlbAdapterTest extends TestCase
         $fixture = json_decode(file_get_contents(base_path('tests/Fixtures/mlb/roster_dodgers.json')), true);
         Http::fake(['statsapi.mlb.com/*' => Http::response($fixture, 200)]);
 
-        $players = $this->adapter()->getTeamRoster(119);
+        $players = $this->adapter()->getTeamRoster(119, 'Los Angeles Dodgers');
 
         $this->assertCount(2, $players);
 
@@ -81,6 +85,7 @@ class MlbAdapterTest extends TestCase
         $this->assertSame('pitcher', $pitcher->cardType);
         $this->assertSame(111222, $pitcher->id);
         $this->assertNull($pitcher->pitcherStats->velocity);
+        $this->assertSame('LOS ANGELES', $pitcher->teamCityLabel);
 
         $batter = $players[1];
         $this->assertSame('batter', $batter->cardType);

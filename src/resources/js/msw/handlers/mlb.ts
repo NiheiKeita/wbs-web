@@ -1,6 +1,9 @@
 import { http, HttpResponse } from 'msw'
 import type { LiveGameResponse, RosterResponse, TodayGamesResponse } from '@/types/mlb'
 
+const headshotUrl = (id: number) =>
+    `https://img.mlbstatic.com/mlb-photos/image/upload/d_people:generic:headshot:silo:current.png/r_max/w_320,q_auto:best/v1/people/${id}/headshot/silo/current`
+
 const battingCard = {
     id: 660271,
     fullName: '大谷翔平',
@@ -11,6 +14,16 @@ const battingCard = {
     cardType: 'batter' as const,
     batterStats: { meet: 'S', power: 'S', speed: 'A', eye: 'A', vsLeft: 'S', vsRight: 'S' },
     pitcherStats: null,
+    photoUrl: headshotUrl(660271),
+    teamCityLabel: 'LOS ANGELES',
+    flavor: {
+        positionLabel: '指名打者',
+        throwsBatsLabel: '右投左打',
+        archetypeLabel: 'POWER HITTER',
+        specialAbilityLabel: '怪童',
+        abilityTags: ['広角打法', '長打力', '選球眼'],
+        scoutingPoint: '長打力が魅力の強打者。長打の確率に注目。',
+    },
 }
 
 const pitchingCard = {
@@ -31,6 +44,16 @@ const pitchingCard = {
             { code: 'SP', name: 'SP', breakGlyph: '↓↓↓', count: 12 },
         ],
     },
+    photoUrl: headshotUrl(660271),
+    teamCityLabel: 'LOS ANGELES',
+    flavor: {
+        positionLabel: '投手',
+        throwsBatsLabel: '右投左打',
+        archetypeLabel: 'POWER ARM',
+        specialAbilityLabel: '剛腕',
+        abilityTags: ['奪三振', 'ノビ◎', '対ピンチ○'],
+        scoutingPoint: '奪三振能力の高い投手。速球と空振りの多さに注目。',
+    },
 }
 
 const nextBatter = {
@@ -43,6 +66,16 @@ const nextBatter = {
     cardType: 'batter' as const,
     batterStats: { meet: 'A', power: 'A', speed: 'A', eye: 'A', vsLeft: 'A', vsRight: 'A' },
     pitcherStats: null,
+    photoUrl: headshotUrl(605141),
+    teamCityLabel: 'LOS ANGELES',
+    flavor: {
+        positionLabel: '遊撃手',
+        throwsBatsLabel: '右投右打',
+        archetypeLabel: 'CONTACT HITTER',
+        specialAbilityLabel: null,
+        abilityTags: ['広角打法', '長打力', '盗塁'],
+        scoutingPoint: '広角に打ち分けるアベレージヒッター。ここ一番での勝負強さに注目。',
+    },
 }
 
 export const todayGamesFixture: TodayGamesResponse = {
