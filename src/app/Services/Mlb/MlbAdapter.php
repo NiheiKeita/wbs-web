@@ -201,6 +201,43 @@ class MlbAdapter implements MlbAdapterInterface
     }
 
     /**
+     * @param array<string, mixed> $person
+     * @return array<string, mixed>
+     */
+    private function resolveSeasonStat(array $person, string $group): array
+    {
+        foreach ($person['stats'] ?? [] as $statBlock) {
+            if (($statBlock['group']['displayName'] ?? '') !== $group) {
+                continue;
+            }
+
+            $splits = $statBlock['splits'] ?? [];
+            if (count($splits) === 0) {
+                return [];
+            }
+
+            usort(
+                $splits,
+                fn (array $a, array $b) => $this->sampleSize($b['stat'] ?? [], $group) <=> $this->sampleSize($a['stat'] ?? [], $group)
+            );
+
+            return $splits[0]['stat'] ?? [];
+        }
+
+        return [];
+    }
+
+    /**
+     * @param array<string, mixed> $stat
+     */
+    private function sampleSize(array $stat, string $group): float
+    {
+        return $group === 'pitching'
+            ? (float) ($stat['inningsPitched'] ?? 0)
+            : (float) ($stat['atBats'] ?? 0);
+    }
+
+    /**
      * @param array<string, mixed> $feed
      * @return array<string, mixed>
      */

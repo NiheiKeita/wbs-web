@@ -1,0 +1,57 @@
+{
+    "roster": [
+        {
+            "person": {
+                "id": 111222,
+                "fullName": "Test Starter",
+                "primaryNumber": "22",
+                "batSide": { "code": "R" },
+                "pitchHand": { "code": "R" },
+                "stats": [
+                    {
+                        "group": { "displayName": "pitching" },
+                        "splits": [
+                            {
+                                "stat": {
+                                    "walksPer9Inn": "2.2",
+                                    "gamesStarted": 25,
+                                    "inningsPitched": "160.0"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+            "jerseyNumber": "22",
+            "position": { "abbreviation": "P" }
+        },
+        {
+            "person": {
+                "id": 333444,
+                "fullName": "Test Shortstop",
+                "primaryNumber": "3",
+                "batSide": { "code": "R" },
+                "pitchHand": { "code": "R" },
+                "stats": [
+                    {
+                        "group": { "displayName": "hitting" },
+                        "splits": [
+                            {
+                                "stat": {
+                                    "avg": ".300",
+                                    "slg": ".500",
+                                    "stolenBases": 10,
+                                    "baseOnBalls": 40,
+                                    "strikeOuts": 90,
+                                    "atBats": 500
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+            "jerseyNumber": "3",
+            "position": { "abbreviation": "SS" }
+        }
+    ]
+}

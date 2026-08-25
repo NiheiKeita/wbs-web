@@ -12,4 +12,9 @@ interface MlbAdapterInterface
     public function getTodayGames(): array;
 
     public function getLiveGame(int $gamePk): LiveGameData;
+
+    /**
+     * @return \App\Services\Mlb\Data\PlayerCard[]
+     */
+    public function getTeamRoster(int $teamId): array;
 }

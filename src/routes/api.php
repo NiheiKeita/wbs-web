@@ -22,4 +22,5 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 Route::middleware('basicauth')->prefix('mlb')->group(function () {
     Route::get('games/today', [MlbController::class, 'todayGames']);
     Route::get('games/{gamePk}/live', [MlbController::class, 'liveGame']);
+    Route::get('roster/{team}', [MlbController::class, 'roster']);
 });

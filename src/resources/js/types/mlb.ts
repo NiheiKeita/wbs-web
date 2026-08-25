@@ -40,7 +40,7 @@ export type PitchTypeUsage = {
 }
 
 export type PitcherStats = {
-    velocity: string
+    velocity: string | null
     control: string
     stamina: string
     pitchTypes: PitchTypeUsage[]
@@ -77,4 +77,9 @@ export type LiveGameResponse = {
     nextBatters: PlayerCard[]
     defaultTappableCard: 'pitcher' | 'batter' | null
     stale: boolean
+}
+
+export type RosterResponse = {
+    team: string
+    players: PlayerCard[]
 }

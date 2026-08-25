@@ -67,4 +67,24 @@ class MlbAdapterTest extends TestCase
         $this->assertSame('final', $game->mode->value);
         $this->assertNull($game->mode->pollIntervalHintMs());
     }
+
+    public function test_parses_team_roster_into_batter_and_pitcher_cards(): void
+    {
+        $fixture = json_decode(file_get_contents(base_path('tests/Fixtures/mlb/roster_dodgers.json')), true);
+        Http::fake(['statsapi.mlb.com/*' => Http::response($fixture, 200)]);
+
+        $players = $this->adapter()->getTeamRoster(119);
+
+        $this->assertCount(2, $players);
+
+        $pitcher = $players[0];
+        $this->assertSame('pitcher', $pitcher->cardType);
+        $this->assertSame(111222, $pitcher->id);
+        $this->assertNull($pitcher->pitcherStats->velocity);
+
+        $batter = $players[1];
+        $this->assertSame('batter', $batter->cardType);
+        $this->assertSame(333444, $batter->id);
+        $this->assertSame('S', $batter->batterStats->meet);
+    }
 }

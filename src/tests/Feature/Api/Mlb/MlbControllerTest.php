@@ -58,6 +58,27 @@ class MlbControllerTest extends TestCase
         $response->assertJsonPath('stale', true);
     }
 
+    public function test_roster_returns_players_for_a_known_team(): void
+    {
+        $fixture = json_decode(file_get_contents(base_path('tests/Fixtures/mlb/roster_dodgers.json')), true);
+        Http::fake(['statsapi.mlb.com/*' => Http::response($fixture, 200)]);
+
+        $response = $this->withHeaders($this->basicAuthHeaders())
+            ->getJson('/api/mlb/roster/dodgers');
+
+        $response->assertOk();
+        $response->assertJsonPath('team', 'dodgers');
+        $response->assertJsonCount(2, 'players');
+    }
+
+    public function test_roster_returns_404_for_an_unknown_team(): void
+    {
+        $response = $this->withHeaders($this->basicAuthHeaders())
+            ->getJson('/api/mlb/roster/yankees');
+
+        $response->assertStatus(404);
+    }
+
     public function test_rejects_requests_without_basic_auth(): void
     {
         $response = $this->getJson('/api/mlb/games/today');

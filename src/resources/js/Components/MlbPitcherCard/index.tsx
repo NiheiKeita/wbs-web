@@ -22,7 +22,7 @@ export const MlbPitcherCard = React.memo<Props>(function MlbPitcherCard({ player
                     <div className="grid grid-cols-3 gap-x-4 gap-y-1">
                         <div className="flex flex-col items-center text-sm">
                             <span className="text-slate-500">球速</span>
-                            <span className="font-mono text-lg font-bold">{stats.velocity}</span>
+                            <span className="font-mono text-lg font-bold">{stats.velocity ?? '-'}</span>
                         </div>
                         <div className="flex flex-col items-center text-sm">
                             <span className="text-slate-500">コントロール</span>

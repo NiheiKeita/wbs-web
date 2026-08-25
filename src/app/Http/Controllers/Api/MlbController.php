@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Services\Mlb\Data\GameMode;
+use App\Services\Mlb\Data\PlayerCard;
 use App\Services\Mlb\Data\ScheduleGame;
 use App\Services\Mlb\MlbAdapterInterface;
 use App\Services\Mlb\MlbApiException;
+use App\Services\Mlb\TeamSlug;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Cache;
 
@@ -52,6 +54,29 @@ class MlbController extends Controller
 
             return response()->json(['error' => 'upstream_unavailable'], 502);
         }
+    }
+
+    public function roster(string $team): JsonResponse
+    {
+        $teamId = TeamSlug::toTeamId($team);
+        if ($teamId === null) {
+            return response()->json(['error' => 'unknown_team'], 404);
+        }
+
+        try {
+            $players = Cache::remember(
+                "mlb:roster:{$teamId}",
+                3600,
+                fn () => $this->adapter->getTeamRoster($teamId),
+            );
+        } catch (MlbApiException) {
+            return response()->json(['players' => [], 'error' => 'upstream_unavailable'], 502);
+        }
+
+        return response()->json([
+            'team' => $team,
+            'players' => array_map(fn (PlayerCard $player) => $player->toArray(), $players),
+        ]);
     }
 
     /**

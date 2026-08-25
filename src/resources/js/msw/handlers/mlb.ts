@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw'
-import type { LiveGameResponse, TodayGamesResponse } from '@/types/mlb'
+import type { LiveGameResponse, RosterResponse, TodayGamesResponse } from '@/types/mlb'
 
 const battingCard = {
     id: 660271,
@@ -110,9 +110,16 @@ export const staleFixture: LiveGameResponse = {
     stale: true,
 }
 
+export const rosterFixture: RosterResponse = {
+    team: 'dodgers',
+    players: [pitchingCard, nextBatter],
+}
+
 export const mlbHandlers = {
     todayGames: (fixture: TodayGamesResponse = todayGamesFixture) =>
         http.get('/api/mlb/games/today', () => HttpResponse.json(fixture)),
     liveGame: (fixture: LiveGameResponse = liveFixture) =>
         http.get('/api/mlb/games/:gamePk/live', () => HttpResponse.json(fixture)),
+    roster: (fixture: RosterResponse = rosterFixture) =>
+        http.get('/api/mlb/roster/:team', () => HttpResponse.json(fixture)),
 }

@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\ImageController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Web\LoginController;
 use App\Http\Controllers\Web\MlbController;
+use App\Http\Controllers\Web\MlbRosterController;
 use App\Http\Controllers\Web\PasswordController;
 use App\Http\Controllers\Web\TopController;
 use App\Http\Middleware\VerifyCsrfToken;
@@ -38,6 +39,7 @@ Route::group(['middleware' => 'basicauth'], function () {
     Route::post('login', [LoginController::class, 'store']);
 
     Route::get('mlb', [MlbController::class, 'index'])->name('web.mlb');
+    Route::get('mlb/roster/{team}', [MlbRosterController::class, 'index'])->name('web.mlb.roster');
 
 
     //管理画面側
