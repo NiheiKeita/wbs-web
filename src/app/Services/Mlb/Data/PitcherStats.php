@@ -8,7 +8,7 @@ readonly class PitcherStats
      * @param PitchTypeUsage[] $pitchTypes
      */
     public function __construct(
-        public string $velocity,
+        public ?string $velocity,
         public string $control,
         public string $stamina,
         public array $pitchTypes,

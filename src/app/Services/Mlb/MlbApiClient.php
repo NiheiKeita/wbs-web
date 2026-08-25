@@ -25,6 +25,17 @@ class MlbApiClient
     }
 
     /**
+     * @return array<string, mixed>
+     */
+    public function getRoster(int $teamId): array
+    {
+        return $this->get("/api/v1/teams/{$teamId}/roster", [
+            'rosterType' => 'active',
+            'hydrate' => 'person(stats(type=season,group=[hitting,pitching]))',
+        ]);
+    }
+
+    /**
      * @param array<string, mixed> $params
      * @return array<string, mixed>
      */

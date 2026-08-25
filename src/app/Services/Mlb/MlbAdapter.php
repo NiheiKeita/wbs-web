@@ -32,6 +32,50 @@ class MlbAdapter implements MlbAdapterInterface
         return array_values($games);
     }
 
+    /** @return PlayerCard[] */
+    public function getTeamRoster(int $teamId): array
+    {
+        $response = $this->client->getRoster($teamId);
+        $players = [];
+
+        foreach ($response['roster'] ?? [] as $entry) {
+            $person = $entry['person'] ?? [];
+            if (!isset($person['id'])) {
+                continue;
+            }
+
+            $positionAbbr = $entry['position']['abbreviation'] ?? '';
+            $cardType = $positionAbbr === 'P' ? 'pitcher' : 'batter';
+
+            $batterStats = null;
+            $pitcherStats = null;
+
+            if ($cardType === 'pitcher') {
+                $pitcherStats = $this->statMapper->mapPitcherStats(
+                    $this->resolveSeasonStat($person, 'pitching'),
+                    [],
+                    [],
+                );
+            } else {
+                $batterStats = $this->statMapper->mapBatterStats($this->resolveSeasonStat($person, 'hitting'));
+            }
+
+            $players[] = new PlayerCard(
+                id: (int) $person['id'],
+                fullName: $person['fullName'] ?? '',
+                jerseyNumber: $entry['jerseyNumber'] ?? $person['primaryNumber'] ?? null,
+                position: $positionAbbr,
+                batSide: $person['batSide']['code'] ?? '',
+                pitchHand: $person['pitchHand']['code'] ?? '',
+                cardType: $cardType,
+                batterStats: $batterStats,
+                pitcherStats: $pitcherStats,
+            );
+        }
+
+        return $players;
+    }
+
     public function getLiveGame(int $gamePk): LiveGameData
     {
         $feed = $this->client->getLiveFeed($gamePk);

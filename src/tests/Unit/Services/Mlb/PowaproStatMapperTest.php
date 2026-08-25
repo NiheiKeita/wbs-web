@@ -48,7 +48,7 @@ class PowaproStatMapperTest extends TestCase
         $this->assertSame('FF', $stats->pitchTypes[0]->code);
     }
 
-    public function test_defaults_to_d_grade_when_pitcher_has_no_pitch_history_yet(): void
+    public function test_leaves_velocity_unknown_when_pitcher_has_no_pitch_history_yet(): void
     {
         $stats = (new PowaproStatMapper())->mapPitcherStats(
             ['walksPer9Inn' => 99, 'gamesStarted' => 1, 'inningsPitched' => '0.0'],
@@ -56,7 +56,7 @@ class PowaproStatMapperTest extends TestCase
             [],
         );
 
-        $this->assertSame('D', $stats->velocity);
+        $this->assertNull($stats->velocity);
         $this->assertSame([], $stats->pitchTypes);
     }
 }

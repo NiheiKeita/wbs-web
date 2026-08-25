@@ -56,15 +56,14 @@ class PowaproStatMapper
      */
     public function mapPitcherStats(array $seasonPitching, array $recentFastballSpeeds, array $pitchTypeCounts): PitcherStats
     {
-        $avgVelocity = count($recentFastballSpeeds) > 0
-            ? array_sum($recentFastballSpeeds) / count($recentFastballSpeeds)
-            : 0.0;
         $walksPer9 = (float) ($seasonPitching['walksPer9Inn'] ?? 99);
         $gamesStarted = max(1, (int) ($seasonPitching['gamesStarted'] ?? 1));
         $inningsPitched = (float) ($seasonPitching['inningsPitched'] ?? 0);
         $inningsPerStart = $inningsPitched / $gamesStarted;
 
-        $velocity = $this->grade($avgVelocity, [98, 95, 92, 89]);
+        $velocity = count($recentFastballSpeeds) > 0
+            ? $this->grade(array_sum($recentFastballSpeeds) / count($recentFastballSpeeds), [98, 95, 92, 89])
+            : null;
         $control = $this->gradeInverted($walksPer9, [2.0, 3.0, 4.0, 5.0]);
         $stamina = $this->grade($inningsPerStart, [6.0, 5.5, 5.0, 4.0]);
 
